@@ -1,0 +1,430 @@
+﻿{
+  "schemaVersion": 1,
+  "id": "sigil_telemetry",
+  "name": "SIGIL Telemetry Verifier",
+  "version": "0.1.0",
+  "strictness": "contractLock",
+  "typeDefs": [
+    {
+      "name": "TelemetryBatch",
+      "kind": {
+        "kind": "struct",
+        "fields": [
+          { "name": "samples", "typeName": "Vec<f64>" },
+          { "name": "gain", "typeName": "f64" }
+        ]
+      },
+      "doc": "Raw telemetry frame with gain factor"
+    },
+    {
+      "name": "CalibrationStats",
+      "kind": {
+        "kind": "struct",
+        "fields": [
+          { "name": "mean", "typeName": "f64" },
+          { "name": "energy", "typeName": "f64" },
+          { "name": "valid", "typeName": "bool" }
+        ]
+      },
+      "doc": "Calibrated signal energy summary"
+    },
+    {
+      "name": "RiskVerdict",
+      "kind": {
+        "kind": "enum",
+        "variants": [
+          { "name": "Safe", "payloadType": "f64" },
+          { "name": "Warning", "payloadType": "f64" },
+          { "name": "Fault", "payloadType": "String" }
+        ]
+      },
+      "doc": "Final safety classification verdict"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "batch_seed",
+      "label": "BATCH_SEED",
+      "kind": {
+        "kind": "level0",
+        "constExpr": "TelemetryBatch { samples: vec![12.0, 28.0, 44.0, 36.0], gain: 1.25 }",
+        "valueType": "TelemetryBatch"
+      },
+      "marks": [
+        { "name": "Backbone", "category": "region" },
+        { "name": "Level0", "category": "role" },
+        { "name": "Pure", "category": "purity" }
+      ],
+      "endpointRole": "entryPoint",
+      "inputs": [],
+      "outputs": [
+        { "id": "out", "name": "batch", "typeName": "TelemetryBatch", "marks": [] }
+      ],
+      "doc": "Level 0 deterministic telemetry batch seed",
+      "bodyHash": "t0",
+      "lockedSpec": true,
+      "leanRefs": [
+        { "declName": "TelemetryProofs.batch_seed_finite", "leanLayer": 0, "isConstructive": true, "hasSorry": false }
+      ],
+      "tests": [
+        { "id": "tt0", "name": "seed_valid", "kind": "unit", "status": "pass" }
+      ]
+    },
+    {
+      "id": "limit_l0",
+      "label": "ENERGY_LIMIT",
+      "kind": { "kind": "level0", "constExpr": "0.72_f64", "valueType": "f64" },
+      "marks": [
+        { "name": "Backbone", "category": "region" },
+        { "name": "Level0", "category": "role" },
+        { "name": "Pure", "category": "purity" },
+        { "name": "Verifier", "category": "role" }
+      ],
+      "endpointRole": "internal",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "limit",
+          "typeName": "f64",
+          "marks": [{ "name": "Threshold", "category": "domain" }]
+        }
+      ],
+      "doc": "Maximum safe energy threshold",
+      "bodyHash": "t1",
+      "lockedSpec": true
+    },
+    {
+      "id": "extract_samples",
+      "label": "ExtractBatch",
+      "kind": { "kind": "atom", "atomFile": "atoms/extract.rs", "fnName": "extract_batch" },
+      "marks": [
+        { "name": "Backbone", "category": "region" },
+        { "name": "Pure", "category": "purity" }
+      ],
+      "endpointRole": "internal",
+      "inputs": [
+        { "id": "in", "name": "batch", "typeName": "TelemetryBatch", "marks": [] }
+      ],
+      "outputs": [
+        { "id": "samples", "name": "samples", "typeName": "Vec<f64>", "marks": [] },
+        { "id": "gain", "name": "gain", "typeName": "f64", "marks": [] }
+      ],
+      "doc": "Multi-output splitter into samples vector and gain scalar",
+      "bodyHash": "t2",
+      "lockedSpec": true
+    },
+    {
+      "id": "mean_slice",
+      "label": "MeanSlice",
+      "kind": { "kind": "atom", "atomFile": "atoms/mean_slice.rs", "fnName": "compute_mean" },
+      "marks": [
+        { "name": "Backbone", "category": "region" },
+        { "name": "Pure", "category": "purity" },
+        { "name": "Total", "category": "purity" }
+      ],
+      "endpointRole": "internal",
+      "inputs": [
+        { "id": "in", "name": "xs", "typeName": "&[f64]", "marks": [] }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "mean",
+          "typeName": "f64",
+          "marks": [{ "name": "Raw", "category": "domain" }]
+        }
+      ],
+      "doc": "Zero-copy slice average using total division",
+      "bodyHash": "t3",
+      "lockedSpec": true,
+      "libRefs": [
+        { "libId": "axiom_zero", "objectName": "total_div_f64", "level": 0 }
+      ],
+      "leanRefs": [
+        { "declName": "TelemetryProofs.mean_finite", "leanLayer": 1, "isConstructive": true, "hasSorry": false }
+      ],
+      "tests": [
+        { "id": "tt1", "name": "empty_slice_total", "kind": "totalFuzz", "status": "pass" }
+      ]
+    },
+    {
+      "id": "norm_telemetry",
+      "label": "NormTelemetry",
+      "kind": {
+        "kind": "typeAdapter",
+        "fromMarks": [{ "name": "Raw", "category": "domain" }],
+        "toMarks": [{ "name": "Normalized", "category": "domain" }],
+        "atomFile": "atoms/norm.rs",
+        "fnName": "normalize_telemetry"
+      },
+      "marks": [
+        { "name": "Backbone", "category": "region" },
+        { "name": "Pure", "category": "purity" },
+        { "name": "Total", "category": "purity" }
+      ],
+      "endpointRole": "internal",
+      "inputs": [
+        { "id": "raw", "name": "raw", "typeName": "f64", "marks": [{ "name": "Raw", "category": "domain" }] },
+        { "id": "gain", "name": "gain", "typeName": "f64", "marks": [] }
+      ],
+      "outputs": [
+        { "id": "out", "name": "norm", "typeName": "f64", "marks": [{ "name": "Normalized", "category": "domain" }] }
+      ],
+      "doc": "Explicit Law-1 adapter #Raw -> #Normalized",
+      "bodyHash": "t4",
+      "lockedSpec": true,
+      "libRefs": [
+        { "libId": "axiom_zero", "objectName": "total_clamp_f64", "level": 1 }
+      ],
+      "leanRefs": [
+        { "declName": "TelemetryProofs.norm_bounded", "leanLayer": 2, "isConstructive": true, "hasSorry": false }
+      ]
+    },
+    {
+      "id": "cayley_filter",
+      "label": "CayleyBridge",
+      "kind": { "kind": "atom", "atomFile": "atoms/cayley_bridge.rs", "fnName": "apply_cayley" },
+      "marks": [
+        { "name": "Head", "category": "region" },
+        { "name": "Pure", "category": "purity" }
+      ],
+      "endpointRole": "internal",
+      "inputs": [
+        { "id": "in", "name": "x", "typeName": "f64", "marks": [{ "name": "Normalized", "category": "domain" }] }
+      ],
+      "outputs": [
+        { "id": "out", "name": "y", "typeName": "f64", "marks": [{ "name": "Normalized", "category": "domain" }] }
+      ],
+      "doc": "Calls linked external project math_ext::cayley_step via externals.rs",
+      "bodyHash": "t5",
+      "lockedSpec": true,
+      "crossProjectRefs": [
+        { "projectId": "math_ext", "objectName": "cayley_step", "objectLevel": 1 }
+      ],
+      "leanRefs": [
+        { "declName": "TelemetryProofs.cayley_preserves_unit", "leanLayer": 3, "isConstructive": true, "hasSorry": false }
+      ]
+    },
+    {
+      "id": "smooth_bridge",
+      "label": "SmoothBridge",
+      "kind": { "kind": "atom", "atomFile": "atoms/smooth_bridge.rs", "fnName": "apply_smooth" },
+      "marks": [
+        { "name": "Head", "category": "region" },
+        { "name": "Pure", "category": "purity" }
+      ],
+      "endpointRole": "internal",
+      "inputs": [
+        { "id": "in", "name": "x", "typeName": "f64", "marks": [{ "name": "Normalized", "category": "domain" }] }
+      ],
+      "outputs": [
+        { "id": "out", "name": "y", "typeName": "f64", "marks": [{ "name": "Normalized", "category": "domain" }] }
+      ],
+      "doc": "Calls linked external project signal_ext::window_smooth via externals.rs",
+      "bodyHash": "t6",
+      "lockedSpec": true,
+      "crossProjectRefs": [
+        { "projectId": "signal_ext", "objectName": "window_smooth", "objectLevel": 1 }
+      ],
+      "leanRefs": [
+        { "declName": "TelemetryProofs.smooth_contractive", "leanLayer": 3, "isConstructive": true, "hasSorry": false }
+      ]
+    },
+    {
+      "id": "build_stats",
+      "label": "BuildStats",
+      "kind": { "kind": "atom", "atomFile": "atoms/build_stats.rs", "fnName": "to_stats" },
+      "marks": [
+        { "name": "Head", "category": "region" },
+        { "name": "Pure", "category": "purity" }
+      ],
+      "endpointRole": "internal",
+      "inputs": [
+        { "id": "in", "name": "x", "typeName": "f64", "marks": [{ "name": "Normalized", "category": "domain" }] }
+      ],
+      "outputs": [
+        { "id": "out", "name": "stats", "typeName": "Result<CalibrationStats, String>", "marks": [] }
+      ],
+      "doc": "Constructs Result<CalibrationStats, String> with finite check",
+      "bodyHash": "t7",
+      "lockedSpec": true
+    },
+    {
+      "id": "stabilize_loop",
+      "label": "StabilizeStats",
+      "kind": { "kind": "atom", "atomFile": "atoms/stabilize.rs", "fnName": "stabilize_stats" },
+      "marks": [
+        { "name": "Head", "category": "region" },
+        { "name": "Pure", "category": "purity" },
+        { "name": "Target", "category": "role" }
+      ],
+      "endpointRole": "internal",
+      "inputs": [
+        { "id": "in", "name": "res", "typeName": "Result<CalibrationStats, String>", "marks": [] }
+      ],
+      "outputs": [
+        { "id": "out", "name": "res", "typeName": "Result<CalibrationStats, String>", "marks": [] }
+      ],
+      "doc": "Bounded contraction step on CalibrationStats",
+      "bodyHash": "t8",
+      "lockedSpec": false,
+      "leanRefs": [
+        { "declName": "TelemetryProofs.stabilize_safe", "leanLayer": 4, "isConstructive": true, "hasSorry": false }
+      ],
+      "tests": [
+        { "id": "tt2", "name": "stabilize_det", "kind": "deterministic", "status": "pass" }
+      ]
+    },
+    {
+      "id": "verdict_gate",
+      "label": "VerdictGate",
+      "kind": {
+        "kind": "composite",
+        "innerNodes": [
+          {
+            "id": "verdict_margin",
+            "label": "WARN_MARGIN",
+            "kind": { "kind": "level0", "constExpr": "0.15_f64", "valueType": "f64" },
+            "marks": [
+              { "name": "Level0", "category": "role" },
+              { "name": "Pure", "category": "purity" },
+              { "name": "Verifier", "category": "role" }
+            ],
+            "inputs": [],
+            "outputs": [
+              { "id": "out", "name": "margin", "typeName": "f64", "marks": [] }
+            ],
+            "doc": "Warning safety margin below energy limit",
+            "bodyHash": "ti0",
+            "lockedSpec": true
+          },
+          {
+            "id": "classify_risk",
+            "label": "ClassifyRisk",
+            "kind": { "kind": "atom", "atomFile": "atoms/classify_risk.rs", "fnName": "classify_risk" },
+            "marks": [
+              { "name": "Pure", "category": "purity" },
+              { "name": "Verifier", "category": "role" }
+            ],
+            "inputs": [
+              { "id": "stats", "name": "stats", "typeName": "Result<CalibrationStats, String>", "marks": [] },
+              { "id": "limit", "name": "limit", "typeName": "f64", "marks": [{ "name": "Threshold", "category": "domain" }] },
+              { "id": "margin", "name": "margin", "typeName": "f64", "marks": [] }
+            ],
+            "outputs": [
+              { "id": "out", "name": "verdict", "typeName": "RiskVerdict", "marks": [] }
+            ],
+            "doc": "Maps calibrated energy and threshold to RiskVerdict enum",
+            "bodyHash": "ti1",
+            "lockedSpec": true
+          }
+        ],
+        "innerEdges": [
+          { "id": "ie1", "fromNode": "verdict_margin", "fromPort": "out", "toNode": "classify_risk", "toPort": "margin", "edgeKind": "pureData" }
+        ],
+        "innerContainers": []
+      },
+      "marks": [
+        { "name": "Head", "category": "region" },
+        { "name": "Pure", "category": "purity" },
+        { "name": "Verifier", "category": "role" }
+      ],
+      "endpointRole": "publicExport",
+      "inputs": [
+        { "id": "stats", "name": "stats", "typeName": "Result<CalibrationStats, String>", "marks": [] },
+        { "id": "limit", "name": "limit", "typeName": "f64", "marks": [{ "name": "Threshold", "category": "domain" }] }
+      ],
+      "outputs": [
+        { "id": "out", "name": "verdict", "typeName": "RiskVerdict", "marks": [] }
+      ],
+      "doc": "Public composite safety verdict gate",
+      "bodyHash": "t9",
+      "lockedSpec": true,
+      "leanRefs": [
+        { "declName": "TelemetryProofs.verdict_sound", "leanLayer": 5, "isConstructive": true, "hasSorry": false }
+      ],
+      "tests": [
+        { "id": "tt3", "name": "verdict_safe_pass", "kind": "unit", "status": "pass" }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "e1", "fromNode": "batch_seed", "fromPort": "out", "toNode": "extract_samples", "toPort": "in", "edgeKind": "pureData" },
+    { "id": "e2", "fromNode": "extract_samples", "fromPort": "samples", "toNode": "mean_slice", "toPort": "in", "edgeKind": "pureData" },
+    { "id": "e3", "fromNode": "mean_slice", "fromPort": "out", "toNode": "norm_telemetry", "toPort": "raw", "edgeKind": "typeConversion" },
+    { "id": "e4", "fromNode": "extract_samples", "fromPort": "gain", "toNode": "norm_telemetry", "toPort": "gain", "edgeKind": "pureData" },
+    { "id": "e5", "fromNode": "norm_telemetry", "fromPort": "out", "toNode": "cayley_filter", "toPort": "in", "edgeKind": "pureData" },
+    { "id": "e6", "fromNode": "cayley_filter", "fromPort": "out", "toNode": "smooth_bridge", "toPort": "in", "edgeKind": "pureData" },
+    { "id": "e7", "fromNode": "smooth_bridge", "fromPort": "out", "toNode": "build_stats", "toPort": "in", "edgeKind": "branchOrError" },
+    { "id": "e8", "fromNode": "build_stats", "fromPort": "out", "toNode": "stabilize_loop", "toPort": "in", "edgeKind": "statefulTick" },
+    { "id": "e9", "fromNode": "stabilize_loop", "fromPort": "out", "toNode": "verdict_gate", "toPort": "stats", "edgeKind": "branchOrError" },
+    { "id": "e10", "fromNode": "limit_l0", "fromPort": "out", "toNode": "verdict_gate", "toPort": "limit", "edgeKind": "pureData" }
+  ],
+  "containers": [
+    {
+      "id": "filter_pipe",
+      "label": "Cross-Project Filter Pipe",
+      "form": "pipeline",
+      "members": ["cayley_filter", "smooth_bridge", "build_stats"],
+      "rules": [
+        { "rule": "allHaveMark", "mark": "Pure" },
+        { "rule": "acyclic" }
+      ],
+      "params": {}
+    },
+    {
+      "id": "stabilize_rec",
+      "label": "Stabilize Loop",
+      "form": "boundedRecurse",
+      "members": ["stabilize_loop"],
+      "rules": [
+        { "rule": "allHaveMark", "mark": "Pure" }
+      ],
+      "params": { "max_steps": "4" }
+    }
+  ],
+  "libraries": [
+    {
+      "id": "axiom_zero",
+      "crateName": "axiom_zero",
+      "version": "0.1",
+      "path": null,
+      "pureAllowed": true,
+      "objects": [
+        { "name": "total_div_f64", "level": 0, "signature": "fn(f64,f64,f64)->f64", "isPureSafe": true },
+        { "name": "total_clamp_f64", "level": 1, "signature": "fn(f64,f64,f64)->f64", "isPureSafe": true }
+      ]
+    }
+  ],
+  "linkedProjects": [
+    {
+      "id": "math_ext",
+      "name": "Math Ext",
+      "path": "../sigil-math-ext",
+      "direction": "outgoing",
+      "exportedObjects": [
+        { "name": "cayley_step", "level": 1, "kind": "atom" }
+      ]
+    },
+    {
+      "id": "signal_ext",
+      "name": "Signal Ext",
+      "path": "../sigil-signal-ext",
+      "direction": "outgoing",
+      "exportedObjects": [
+        { "name": "window_smooth", "level": 1, "kind": "atom" }
+      ]
+    }
+  ],
+  "leanFoundation": {
+    "source": "proofs/TelemetryProofs.lean",
+    "label": "TelemetryProofs (Lean 4 Foundation)"
+  },
+  "workZone": {
+    "active": true,
+    "writableNodes": ["stabilize_loop"],
+    "lockedNodes": ["batch_seed", "limit_l0", "verdict_gate"],
+    "allowVerifierEdit": false
+  }
+}

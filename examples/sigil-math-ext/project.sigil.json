@@ -1,0 +1,49 @@
+﻿{
+  "schemaVersion": 1,
+  "id": "math_ext",
+  "name": "SIGIL Math Ext",
+  "version": "0.1.0",
+  "strictness": "contractLock",
+  "nodes": [
+    {
+      "id": "seed_x",
+      "label": "SEED_X",
+      "kind": { "kind": "level0", "constExpr": "0.5_f64", "valueType": "f64" },
+      "marks": [
+        { "name": "Level0", "category": "role" },
+        { "name": "Pure", "category": "purity" }
+      ],
+      "inputs": [],
+      "outputs": [
+        { "id": "out", "name": "x", "typeName": "f64", "marks": [{ "name": "Normalized", "category": "domain" }] }
+      ],
+      "doc": "Default normalized input",
+      "bodyHash": "m0",
+      "lockedSpec": true
+    },
+    {
+      "id": "cayley_step",
+      "label": "CayleyStep",
+      "kind": { "kind": "atom", "atomFile": "atoms/cayley.rs", "fnName": "cayley_step" },
+      "marks": [
+        { "name": "Pure", "category": "purity" },
+        { "name": "Total", "category": "purity" }
+      ],
+      "inputs": [
+        { "id": "in", "name": "x", "typeName": "f64", "marks": [{ "name": "Normalized", "category": "domain" }] }
+      ],
+      "outputs": [
+        { "id": "out", "name": "y", "typeName": "f64", "marks": [{ "name": "Normalized", "category": "domain" }] }
+      ],
+      "doc": "Total Cayley rational step",
+      "bodyHash": "m1",
+      "lockedSpec": true
+    }
+  ],
+  "edges": [
+    { "id": "me1", "fromNode": "seed_x", "fromPort": "out", "toNode": "cayley_step", "toPort": "in" }
+  ],
+  "containers": [],
+  "libraries": [],
+  "linkedProjects": []
+}

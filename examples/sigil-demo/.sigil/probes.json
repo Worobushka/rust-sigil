@@ -1,0 +1,7 @@
+{
+  "decision_block": "true",
+  "norm_adapter": "NormalizedF64(0.42)",
+  "raw_input": "RawF64(42.0)",
+  "refine_atom": "ProbabilityF64(0.605)",
+  "score_atom": "ProbabilityF64(0.71)"
+}

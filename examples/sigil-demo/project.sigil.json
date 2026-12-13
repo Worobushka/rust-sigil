@@ -1,0 +1,776 @@
+﻿{
+    "schemaVersion":  1,
+    "id":  "sigil_demo",
+    "name":  "SIGIL Visual Language Demo",
+    "version":  "0.1.0",
+    "strictness":  "draft",
+    "nodes":  [
+                  {
+                      "id":  "decision_block",
+                      "label":  "DecisionGate",
+                      "kind":  {
+                                   "kind":  "composite",
+                                   "innerNodes":  [
+                                                      {
+                                                          "id":  "gate_check",
+                                                          "label":  "ThresholdGate",
+                                                          "kind":  {
+                                                                       "kind":  "atom",
+                                                                       "atomFile":  "atoms/gate_check.rs",
+                                                                       "fnName":  "threshold_gate"
+                                                                   },
+                                                          "marks":  [
+                                                                        {
+                                                                            "name":  "Pure",
+                                                                            "category":  "purity"
+                                                                        },
+                                                                        {
+                                                                            "name":  "Verifier",
+                                                                            "category":  "role"
+                                                                        }
+                                                                    ],
+                                                          "endpointRole":  "internal",
+                                                          "inputs":  [
+                                                                         {
+                                                                             "id":  "p",
+                                                                             "name":  "p",
+                                                                             "typeName":  "f64",
+                                                                             "marks":  [
+                                                                                           {
+                                                                                               "name":  "Probability",
+                                                                                               "category":  "domain"
+                                                                                           }
+                                                                                       ]
+                                                                         },
+                                                                         {
+                                                                             "id":  "thresh",
+                                                                             "name":  "thresh",
+                                                                             "typeName":  "f64",
+                                                                             "marks":  [
+                                                                                           {
+                                                                                               "name":  "Probability",
+                                                                                               "category":  "domain"
+                                                                                           }
+                                                                                       ]
+                                                                         }
+                                                                     ],
+                                                          "outputs":  [
+                                                                          {
+                                                                              "id":  "ok",
+                                                                              "name":  "passed",
+                                                                              "typeName":  "bool",
+                                                                              "marks":  [
+
+                                                                                        ]
+                                                                          }
+                                                                      ],
+                                                          "doc":  "Compares refined probability against Level-0 threshold",
+                                                          "bodyHash":  "c1",
+                                                          "lockedSpec":  true,
+                                                          "libRefs":  [
+
+                                                                      ],
+                                                          "crossProjectRefs":  [
+
+                                                                               ],
+                                                          "leanRefs":  [
+
+                                                                       ],
+                                                          "tests":  [
+
+                                                                    ]
+                                                      },
+                                                      {
+                                                          "id":  "thresh_l0",
+                                                          "label":  "THRESHOLD",
+                                                          "kind":  {
+                                                                       "kind":  "level0",
+                                                                       "constExpr":  "0.55_f64",
+                                                                       "valueType":  "f64"
+                                                                   },
+                                                          "marks":  [
+                                                                        {
+                                                                            "name":  "Level0",
+                                                                            "category":  "role"
+                                                                        },
+                                                                        {
+                                                                            "name":  "Pure",
+                                                                            "category":  "purity"
+                                                                        },
+                                                                        {
+                                                                            "name":  "Verifier",
+                                                                            "category":  "role"
+                                                                        }
+                                                                    ],
+                                                          "endpointRole":  "internal",
+                                                          "inputs":  [
+
+                                                                     ],
+                                                          "outputs":  [
+                                                                          {
+                                                                              "id":  "out",
+                                                                              "name":  "t",
+                                                                              "typeName":  "f64",
+                                                                              "marks":  [
+                                                                                            {
+                                                                                                "name":  "Probability",
+                                                                                                "category":  "domain"
+                                                                                            }
+                                                                                        ]
+                                                                          }
+                                                                      ],
+                                                          "doc":  "Decision threshold at Level 0",
+                                                          "bodyHash":  "c0",
+                                                          "lockedSpec":  true,
+                                                          "libRefs":  [
+
+                                                                      ],
+                                                          "crossProjectRefs":  [
+
+                                                                               ],
+                                                          "leanRefs":  [
+
+                                                                       ],
+                                                          "tests":  [
+
+                                                                    ]
+                                                      }
+                                                  ],
+                                   "innerEdges":  [
+                                                      {
+                                                          "id":  "ce1",
+                                                          "fromNode":  "thresh_l0",
+                                                          "fromPort":  "out",
+                                                          "toNode":  "gate_check",
+                                                          "toPort":  "thresh",
+                                                          "edgeKind":  "pureData"
+                                                      }
+                                                  ],
+                                   "innerContainers":  [
+
+                                                       ]
+                               },
+                      "marks":  [
+                                    {
+                                        "name":  "Head",
+                                        "category":  "region"
+                                    },
+                                    {
+                                        "name":  "Pure",
+                                        "category":  "purity"
+                                    },
+                                    {
+                                        "name":  "Verifier",
+                                        "category":  "role"
+                                    }
+                                ],
+                      "endpointRole":  "publicExport",
+                      "inputs":  [
+                                     {
+                                         "id":  "p",
+                                         "name":  "p",
+                                         "typeName":  "f64",
+                                         "marks":  [
+                                                       {
+                                                           "name":  "Probability",
+                                                           "category":  "domain"
+                                                       }
+                                                   ]
+                                     }
+                                 ],
+                      "outputs":  [
+                                      {
+                                          "id":  "ok",
+                                          "name":  "passed",
+                                          "typeName":  "bool",
+                                          "marks":  [
+
+                                                    ]
+                                      }
+                                  ],
+                      "doc":  "Composite decision gate brick",
+                      "bodyHash":  "d4",
+                      "lockedSpec":  true,
+                      "libRefs":  [
+
+                                  ],
+                      "crossProjectRefs":  [
+                                               {
+                                                   "projectId":  "audit_ext",
+                                                   "objectName":  "verify_envelope",
+                                                   "objectLevel":  2
+                                               }
+                                           ],
+                      "leanRefs":  [
+                                       {
+                                           "declName":  "SigilDemoProofs.decision_sound",
+                                           "leanLayer":  5,
+                                           "isConstructive":  true,
+                                           "hasSorry":  false,
+                                           "moduleHint":  "proofs.DemoProofs"
+                                       }
+                                   ],
+                      "tests":  [
+                                    {
+                                        "id":  "t_gate_1",
+                                        "name":  "gate_decision_pass",
+                                        "kind":  "unit",
+                                        "status":  "pass"
+                                    }
+                                ]
+                  },
+                  {
+                      "id":  "norm_adapter",
+                      "label":  "Normalize",
+                      "kind":  {
+                                   "kind":  "typeAdapter",
+                                   "fromMarks":  [
+                                                     {
+                                                         "name":  "Raw",
+                                                         "category":  "domain"
+                                                     }
+                                                 ],
+                                   "toMarks":  [
+                                                   {
+                                                       "name":  "Normalized",
+                                                       "category":  "domain"
+                                                   }
+                                               ],
+                                   "atomFile":  "atoms/normalize.rs",
+                                   "fnName":  "normalize_signal"
+                               },
+                      "marks":  [
+                                    {
+                                        "name":  "Backbone",
+                                        "category":  "region"
+                                    },
+                                    {
+                                        "name":  "Pure",
+                                        "category":  "purity"
+                                    },
+                                    {
+                                        "name":  "Target",
+                                        "category":  "role"
+                                    },
+                                    {
+                                        "name":  "Total",
+                                        "category":  "purity"
+                                    }
+                                ],
+                      "endpointRole":  "internal",
+                      "inputs":  [
+                                     {
+                                         "id":  "in",
+                                         "name":  "raw",
+                                         "typeName":  "f64",
+                                         "marks":  [
+                                                       {
+                                                           "name":  "Raw",
+                                                           "category":  "domain"
+                                                       }
+                                                   ]
+                                     }
+                                 ],
+                      "outputs":  [
+                                      {
+                                          "id":  "out",
+                                          "name":  "norm",
+                                          "typeName":  "f64",
+                                          "marks":  [
+                                                        {
+                                                            "name":  "Normalized",
+                                                            "category":  "domain"
+                                                        }
+                                                    ]
+                                      }
+                                  ],
+                      "doc":  "Explicit Law-1 adapter #Raw -\u003e #Normalized",
+                      "bodyHash":  "d1",
+                      "lockedSpec":  true,
+                      "libRefs":  [
+                                      {
+                                          "libId":  "axiom_zero",
+                                          "objectName":  "total_clamp_f64",
+                                          "level":  1
+                                      },
+                                      {
+                                          "libId":  "axiom_zero",
+                                          "objectName":  "total_div_f64",
+                                          "level":  0
+                                      }
+                                  ],
+                      "crossProjectRefs":  [
+
+                                           ],
+                      "leanRefs":  [
+                                       {
+                                           "declName":  "SigilDemoProofs.clamp_unit",
+                                           "leanLayer":  1,
+                                           "isConstructive":  true,
+                                           "hasSorry":  false,
+                                           "moduleHint":  "proofs.DemoProofs"
+                                       },
+                                       {
+                                           "declName":  "SigilDemoProofs.norm_preserves_bounds",
+                                           "leanLayer":  2,
+                                           "isConstructive":  true,
+                                           "hasSorry":  false,
+                                           "moduleHint":  "proofs.DemoProofs"
+                                       }
+                                   ],
+                      "tests":  [
+                                    {
+                                        "id":  "t_norm_1",
+                                        "name":  "norm_bounds",
+                                        "kind":  "unit",
+                                        "status":  "pass"
+                                    },
+                                    {
+                                        "id":  "t_norm_2",
+                                        "name":  "norm_total_nan",
+                                        "kind":  "totalFuzz",
+                                        "status":  "pass"
+                                    }
+                                ]
+                  },
+                  {
+                      "id":  "raw_input",
+                      "label":  "RAW_SIGNAL",
+                      "kind":  {
+                                   "kind":  "level0",
+                                   "constExpr":  "42.0_f64",
+                                   "valueType":  "f64"
+                               },
+                      "marks":  [
+                                    {
+                                        "name":  "Backbone",
+                                        "category":  "region"
+                                    },
+                                    {
+                                        "name":  "Level0",
+                                        "category":  "role"
+                                    },
+                                    {
+                                        "name":  "Pure",
+                                        "category":  "purity"
+                                    }
+                                ],
+                      "endpointRole":  "entryPoint",
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      {
+                                          "id":  "out",
+                                          "name":  "val",
+                                          "typeName":  "f64",
+                                          "marks":  [
+                                                        {
+                                                            "name":  "Raw",
+                                                            "category":  "domain"
+                                                        }
+                                                    ]
+                                      }
+                                  ],
+                      "doc":  "Uncaused Level-0 input signal",
+                      "bodyHash":  "d0",
+                      "lockedSpec":  true,
+                      "libRefs":  [
+
+                                  ],
+                      "crossProjectRefs":  [
+
+                                           ],
+                      "leanRefs":  [
+                                       {
+                                           "declName":  "SigilDemoProofs.raw_finite",
+                                           "leanLayer":  0,
+                                           "isConstructive":  true,
+                                           "hasSorry":  false,
+                                           "moduleHint":  "proofs.DemoProofs"
+                                       }
+                                   ],
+                      "tests":  [
+                                    {
+                                        "id":  "t_l0",
+                                        "name":  "raw_is_finite",
+                                        "kind":  "unit",
+                                        "status":  "pass"
+                                    }
+                                ]
+                  },
+                  {
+                      "id":  "refine_atom",
+                      "label":  "RefineProb",
+                      "kind":  {
+                                   "kind":  "atom",
+                                   "atomFile":  "atoms/refine.rs",
+                                   "fnName":  "refine_prob"
+                               },
+                      "marks":  [
+                                    {
+                                        "name":  "Head",
+                                        "category":  "region"
+                                    },
+                                    {
+                                        "name":  "Pure",
+                                        "category":  "purity"
+                                    },
+                                    {
+                                        "name":  "Target",
+                                        "category":  "role"
+                                    }
+                                ],
+                      "endpointRole":  "internal",
+                      "inputs":  [
+                                     {
+                                         "id":  "in",
+                                         "name":  "p",
+                                         "typeName":  "f64",
+                                         "marks":  [
+                                                       {
+                                                           "name":  "Probability",
+                                                           "category":  "domain"
+                                                       }
+                                                   ]
+                                     }
+                                 ],
+                      "outputs":  [
+                                      {
+                                          "id":  "out",
+                                          "name":  "p_out",
+                                          "typeName":  "f64",
+                                          "marks":  [
+                                                        {
+                                                            "name":  "Probability",
+                                                            "category":  "domain"
+                                                        }
+                                                    ]
+                                      }
+                                  ],
+                      "doc":  "Contraction step toward calibration center",
+                      "bodyHash":  "d3",
+                      "lockedSpec":  false,
+                      "libRefs":  [
+                                      {
+                                          "libId":  "axiom_zero",
+                                          "objectName":  "axiom_zero_macro",
+                                          "level":  2
+                                      }
+                                  ],
+                      "crossProjectRefs":  [
+                                               {
+                                                   "projectId":  "signal_ext",
+                                                   "objectName":  "window_smooth",
+                                                   "objectLevel":  1
+                                               }
+                                           ],
+                      "leanRefs":  [
+                                       {
+                                           "declName":  "SigilDemoProofs.refine_contraction",
+                                           "leanLayer":  4,
+                                           "isConstructive":  true,
+                                           "hasSorry":  false,
+                                           "moduleHint":  "proofs.DemoProofs"
+                                       }
+                                   ],
+                      "tests":  [
+                                    {
+                                        "id":  "t_ref_1",
+                                        "name":  "refine_shadow",
+                                        "kind":  "shadowDiff",
+                                        "status":  "stale"
+                                    }
+                                ]
+                  },
+                  {
+                      "id":  "score_atom",
+                      "label":  "ScoreAtom",
+                      "kind":  {
+                                   "kind":  "atom",
+                                   "atomFile":  "atoms/score.rs",
+                                   "fnName":  "compute_score"
+                               },
+                      "marks":  [
+                                    {
+                                        "name":  "Deterministic",
+                                        "category":  "purity"
+                                    },
+                                    {
+                                        "name":  "Head",
+                                        "category":  "region"
+                                    },
+                                    {
+                                        "name":  "Pure",
+                                        "category":  "purity"
+                                    },
+                                    {
+                                        "name":  "Target",
+                                        "category":  "role"
+                                    }
+                                ],
+                      "endpointRole":  "internal",
+                      "inputs":  [
+                                     {
+                                         "id":  "in",
+                                         "name":  "x",
+                                         "typeName":  "f64",
+                                         "marks":  [
+                                                       {
+                                                           "name":  "Normalized",
+                                                           "category":  "domain"
+                                                       }
+                                                   ]
+                                     }
+                                 ],
+                      "outputs":  [
+                                      {
+                                          "id":  "out",
+                                          "name":  "score",
+                                          "typeName":  "f64",
+                                          "marks":  [
+                                                        {
+                                                            "name":  "Probability",
+                                                            "category":  "domain"
+                                                        }
+                                                    ]
+                                      }
+                                  ],
+                      "doc":  "Maps normalized value to bounded probability",
+                      "bodyHash":  "d2",
+                      "lockedSpec":  true,
+                      "libRefs":  [
+                                      {
+                                          "libId":  "axiom_zero",
+                                          "objectName":  "total_clamp_f64",
+                                          "level":  1
+                                      }
+                                  ],
+                      "crossProjectRefs":  [
+                                               {
+                                                   "projectId":  "math_ext",
+                                                   "objectName":  "cayley_step",
+                                                   "objectLevel":  1
+                                               },
+                                               {
+                                                   "projectId":  "math_ext",
+                                                   "objectName":  "harmonic_damp",
+                                                   "objectLevel":  2
+                                               },
+                                               {
+                                                   "projectId":  "signal_ext",
+                                                   "objectName":  "window_smooth",
+                                                   "objectLevel":  1
+                                               }
+                                           ],
+                      "leanRefs":  [
+                                       {
+                                           "declName":  "SigilDemoProofs.score_in_prob_range",
+                                           "leanLayer":  3,
+                                           "isConstructive":  true,
+                                           "hasSorry":  true,
+                                           "moduleHint":  "proofs.DemoProofs"
+                                       }
+                                   ],
+                      "tests":  [
+                                    {
+                                        "id":  "t_score_1",
+                                        "name":  "score_det_fnv",
+                                        "kind":  "deterministic",
+                                        "status":  "pass"
+                                    }
+                                ]
+                  }
+              ],
+    "edges":  [
+                  {
+                      "id":  "e1",
+                      "fromNode":  "raw_input",
+                      "fromPort":  "out",
+                      "toNode":  "norm_adapter",
+                      "toPort":  "in",
+                      "edgeKind":  "typeConversion"
+                  },
+                  {
+                      "id":  "e2",
+                      "fromNode":  "norm_adapter",
+                      "fromPort":  "out",
+                      "toNode":  "score_atom",
+                      "toPort":  "in",
+                      "edgeKind":  "pureData"
+                  },
+                  {
+                      "id":  "e3",
+                      "fromNode":  "score_atom",
+                      "fromPort":  "out",
+                      "toNode":  "refine_atom",
+                      "toPort":  "in",
+                      "edgeKind":  "statefulTick"
+                  },
+                  {
+                      "id":  "e4",
+                      "fromNode":  "refine_atom",
+                      "fromPort":  "out",
+                      "toNode":  "decision_block",
+                      "toPort":  "p",
+                      "edgeKind":  "branchOrError"
+                  }
+              ],
+    "containers":  [
+                       {
+                           "id":  "main_pipe",
+                           "label":  "Signal Pipeline",
+                           "form":  "pipeline",
+                           "members":  [
+                                           "raw_input",
+                                           "norm_adapter",
+                                           "score_atom",
+                                           "refine_atom"
+                                       ],
+                           "rules":  [
+                                         {
+                                             "rule":  "allHaveMark",
+                                             "mark":  "Pure"
+                                         },
+                                         {
+                                             "rule":  "forbidMark",
+                                             "mark":  "Unsafe"
+                                         },
+                                         {
+                                             "rule":  "acyclic"
+                                         }
+                                     ],
+                           "params":  {
+
+                                      }
+                       },
+                       {
+                           "id":  "refine_loop",
+                           "label":  "Calibration Loop",
+                           "form":  "boundedRecurse",
+                           "members":  [
+                                           "refine_atom"
+                                       ],
+                           "rules":  [
+                                         {
+                                             "rule":  "allHaveMark",
+                                             "mark":  "Pure"
+                                         }
+                                     ],
+                           "params":  {
+                                          "max_steps":  "6"
+                                      }
+                       }
+                   ],
+    "libraries":  [
+                      {
+                          "id":  "axiom_zero",
+                          "crateName":  "axiom_zero",
+                          "version":  "0.1",
+                          "path":  null,
+                          "pureAllowed":  true,
+                          "objects":  [
+                                          {
+                                              "name":  "total_div_f64",
+                                              "level":  0,
+                                              "signature":  "fn(f64,f64,f64)-\u003ef64",
+                                              "isPureSafe":  true
+                                          },
+                                          {
+                                              "name":  "total_clamp_f64",
+                                              "level":  1,
+                                              "signature":  "fn(f64,f64,f64)-\u003ef64",
+                                              "isPureSafe":  true
+                                          },
+                                          {
+                                              "name":  "axiom_zero_macro",
+                                              "level":  2,
+                                              "signature":  "#[axiom_zero(no_unsafe)]",
+                                              "isPureSafe":  true
+                                          }
+                                      ]
+                      },
+                      {
+                          "id":  "std_core",
+                          "crateName":  "core",
+                          "version":  "1.0",
+                          "path":  null,
+                          "pureAllowed":  true,
+                          "objects":  [
+                                          {
+                                              "name":  "f64_ops",
+                                              "level":  0,
+                                              "signature":  "primitive f64",
+                                              "isPureSafe":  true
+                                          },
+                                          {
+                                              "name":  "bool_cmp",
+                                              "level":  2,
+                                              "signature":  "PartialOrd",
+                                              "isPureSafe":  true
+                                          }
+                                      ]
+                      }
+                  ],
+    "linkedProjects":  [
+                           {
+                               "id":  "audit_ext",
+                               "name":  "Audit Ext",
+                               "path":  "../sigil-audit-ext",
+                               "direction":  "incoming",
+                               "exportedObjects":  [
+                                                       {
+                                                           "name":  "verify_envelope",
+                                                           "level":  2,
+                                                           "kind":  "verifier"
+                                                       }
+                                                   ]
+                           },
+                           {
+                               "id":  "math_ext",
+                               "name":  "Math Ext",
+                               "path":  "../sigil-math-ext",
+                               "direction":  "outgoing",
+                               "exportedObjects":  [
+                                                       {
+                                                           "name":  "cayley_step",
+                                                           "level":  1,
+                                                           "kind":  "atom"
+                                                       },
+                                                       {
+                                                           "name":  "harmonic_damp",
+                                                           "level":  2,
+                                                           "kind":  "atom"
+                                                       }
+                                                   ]
+                           },
+                           {
+                               "id":  "signal_ext",
+                               "name":  "Signal Ext",
+                               "path":  "../sigil-signal-ext",
+                               "direction":  "outgoing",
+                               "exportedObjects":  [
+                                                       {
+                                                           "name":  "window_smooth",
+                                                           "level":  1,
+                                                           "kind":  "atom"
+                                                       }
+                                                   ]
+                           }
+                       ],
+    "leanFoundation":  {
+                           "source":  "proofs/DemoProofs.lean",
+                           "label":  "SigilDemoProofs (Lean 4 Foundation)"
+                       },
+    "workZone":  {
+                     "active":  true,
+                     "writableNodes":  [
+                                           "refine_atom"
+                                       ],
+                     "lockedNodes":  [
+                                         "norm_adapter",
+                                         "raw_input"
+                                     ],
+                     "allowVerifierEdit":  false
+                 }
+}

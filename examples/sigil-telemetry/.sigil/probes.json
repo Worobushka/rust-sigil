@@ -1,0 +1,12 @@
+{
+  "batch_seed": "TelemetryBatch { samples: [12.0, 28.0, 44.0, 36.0], gain: 1.25 }",
+  "build_stats": "Ok(CalibrationStats { mean: 0.6404109589041096, energy: 0.41012619628448116, valid: true })",
+  "cayley_filter": "NormalizedF64(0.7534246575342466)",
+  "extract_samples": "([12.0, 28.0, 44.0, 36.0], 1.25)",
+  "limit_l0": "ThresholdF64(0.72)",
+  "mean_slice": "RawF64(30.0)",
+  "norm_telemetry": "NormalizedF64(0.375)",
+  "smooth_bridge": "NormalizedF64(0.6404109589041096)",
+  "stabilize_loop": "Ok(CalibrationStats { mean: 0.6123287671232877, energy: 0.37494651904672543, valid: true })",
+  "verdict_gate": "Safe(0.37494651904672543)"
+}

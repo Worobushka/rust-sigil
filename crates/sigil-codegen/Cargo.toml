@@ -1,0 +1,12 @@
+﻿[package]
+name = "sigil-codegen"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Composition compiler (SigilIR + atoms/*.rs -> generated/ Rust + axiom-zero) and Tier-1 rustc checker"
+
+[dependencies]
+sigil-ir = { path = "../sigil-ir" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+axiom_zero = { git = "https://github.com/Worobushka/axiom-zero.git" }

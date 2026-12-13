@@ -1,0 +1,48 @@
+﻿{
+  "schemaVersion": 1,
+  "id": "signal_ext",
+  "name": "SIGIL Signal Ext",
+  "version": "0.1.0",
+  "strictness": "contractLock",
+  "nodes": [
+    {
+      "id": "sig_seed",
+      "label": "SIG_SEED",
+      "kind": { "kind": "level0", "constExpr": "0.25_f64", "valueType": "f64" },
+      "marks": [
+        { "name": "Level0", "category": "role" },
+        { "name": "Pure", "category": "purity" }
+      ],
+      "inputs": [],
+      "outputs": [
+        { "id": "out", "name": "s", "typeName": "f64", "marks": [{ "name": "Normalized", "category": "domain" }] }
+      ],
+      "doc": "Baseline signal sample",
+      "bodyHash": "s0",
+      "lockedSpec": true
+    },
+    {
+      "id": "window_smooth",
+      "label": "WindowSmooth",
+      "kind": { "kind": "atom", "atomFile": "atoms/smooth.rs", "fnName": "window_smooth" },
+      "marks": [
+        { "name": "Pure", "category": "purity" }
+      ],
+      "inputs": [
+        { "id": "in", "name": "x", "typeName": "f64", "marks": [{ "name": "Normalized", "category": "domain" }] }
+      ],
+      "outputs": [
+        { "id": "out", "name": "y", "typeName": "f64", "marks": [{ "name": "Normalized", "category": "domain" }] }
+      ],
+      "doc": "Bounded smoothing window",
+      "bodyHash": "s1",
+      "lockedSpec": true
+    }
+  ],
+  "edges": [
+    { "id": "se1", "fromNode": "sig_seed", "fromPort": "out", "toNode": "window_smooth", "toPort": "in" }
+  ],
+  "containers": [],
+  "libraries": [],
+  "linkedProjects": []
+}

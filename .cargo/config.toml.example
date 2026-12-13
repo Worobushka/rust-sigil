@@ -1,0 +1,4 @@
+# Local co-development override pointing to sibling lean-sigil checkout.
+# Remove or comment out once lean-sigil v3.1 is pushed to GitHub.
+[patch."https://github.com/Worobushka/sigil-lean.git"]
+sigil-viewer = { path = "../lean-sigil/sigil-viewer" }

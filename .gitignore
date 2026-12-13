@@ -1,0 +1,13 @@
+# Rust build outputs
+/target/
+examples/*/generated/target/
+
+# Local sibling lean-sigil override (untracked; see .cargo/config.toml.example)
+.cargo/config.toml
+
+# Caches & temp artifacts
+/.sigil-cache/
+*.pdb
+*.log
+.DS_Store
+Thumbs.db

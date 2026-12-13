@@ -1,0 +1,51 @@
+# RUST-SIGIL v3.1 (https://github.com/Worobushka/rust-sigil)
+> Zero-config Rust + Lean 4 joint architectural auditor, cross-language constant/clamp verifier (`sigil_xref`), SigilIR v1 WorkZone compiler & 26-tool MCP server (`sigil-studio`).
+
+## Built On
+- `sigil-viewer` from `sigil-lean`: https://github.com/Worobushka/sigil-lean
+- `axiom-zero` compile-time no-panic/no-unsafe checker: https://github.com/Worobushka/axiom-zero
+
+## Measured Joint Audit Scale
+- Audited a 1,050-fn Rust crate + 1,160-decl Lean 4 monolith in ~1s zero-config (`unsafe` boundaries, 166 auto-linked proved Rust nodes, `Lean Integrity: PASS`, 0 edits to target files).
+
+## MCP Entrypoint (stdio JSON-RPC 2.0)
+- `sigil-studio --mcp` (`mcp-config.example.json`)
+
+## 26 Exposed MCP Tools
+
+### 4 Rust + Lean Studio Tools (`crates/sigil-studio`)
+1. `sigil_rust_audit(project_dir, focus?, auto_link?, lean_source?)`
+2. `sigil_xref(project_dir, query, lean_source?)`
+3. `sigil_link_proof(project_dir, node_id, lean_decl, unlink?)`
+4. `sigil_coverage_report(project_dir, include_internal?, auto_link?, lean_source?)`
+
+### 12 Lean 4 Auditor & Slice Tools (inherited from `sigil-lean`, schema v3.1)
+5. `sigil_audit(source, subdir?, refresh?, detail?, line_range?, offset?, limit?)`
+6. `sigil_focus_slice(source, decl, subdir?)`
+7. `sigil_context_pack(source, decl, token_budget?)`
+8. `sigil_slice_export(source, decl, out_path?)`
+9. `sigil_lemma_search(source, returns?, takes?, name_like?, limit?)`
+10. `sigil_impact_checklist(source, decl, limit?)`
+11. `sigil_blast_radius(source, decls[])`
+12. `sigil_hole_radar(source)`
+13. `sigil_integrity_check(source, allowed_axioms?, target_decl?, line_range?, kernel?, offset?, limit?)`
+14. `sigil_spec_diff(before_source, after_source)`
+15. `sigil_guard(after_source, before_source?, allowed_axioms?, kernel?, delta_only?, line_range?)`
+16. `sigil_open_visual(source, decl?, atlas?)`
+
+### 10 SigilIR v1 WorkZone & Circuit-Breaker Tools (`crates/sigil-mcp`)
+17. `sigil_get_pins(project_dir, only_open?)`
+18. `sigil_resolve_pin(project_dir, pin_id, status?)`
+19. `sigil_workzone_slice(project_dir, target_node?)`
+20. `sigil_verify_tier0(project_dir, changed_nodes?)`
+21. `sigil_compile_project(project_dir, run_tier1?)`
+22. `sigil_apply_atom_patch(project_dir, node_id, code, pin_id?)`
+23. `sigil_get_ledger(project_dir, limit?)`
+24. `sigil_emit_lean_contracts(project_dir, auto_bind_refs?)`
+25. `sigil_run_plugins(project_dir, hook, kind?)`
+26. `sigil_verify_tier2(project_dir, ticks?)`
+
+## Sidecar & CLI
+- Non-invasive proof link store: `<project>/.sigil/lean_links.json`
+- Headless CLI: `sigil-studio --rust <dir> --attach-lean <proofs.lean> --agent-md | --agent-json | --integrity-check`
+- Exit codes: `0` PASS | `1` CLI/parse/IO error | `2` integrity violation, spec drift, or missing target

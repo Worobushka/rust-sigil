@@ -1,0 +1,12 @@
+﻿{
+  "schemaVersion": 1,
+  "id": "audit_ext",
+  "name": "SIGIL Audit Ext",
+  "version": "0.1.0",
+  "strictness": "draft",
+  "nodes": [],
+  "edges": [],
+  "containers": [],
+  "libraries": [],
+  "linkedProjects": []
+}

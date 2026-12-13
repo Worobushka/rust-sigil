@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/sigil-ir",
+    "crates/sigil-codegen",
+    "crates/sigil-mcp",
+    "crates/sigil-studio",
+]
+exclude = [
+    "examples",
+]
